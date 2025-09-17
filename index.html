@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2D လက်ျား - ငွေကြေးစီမံမှု</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4a148c;
+            --secondary-color: #7c43bd;
+            --text-color: #333;
+            --bg-color: #f5f5f5;
+            --card-bg: #ffffff;
+            --border-color: #ddd;
+            --success-color: #2e7d32;
+            --danger-color: #d32f2f;
+            --warning-color: #ff9800;
+            --info-color: #1976d2;
+        }
+
+        [data-theme="dark"] {
+            --primary-color: #7c43bd;
+            --secondary-color: #4a148c;
+            --text-color: #f5f5f5;
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --border-color: #333;
+            --success-color: #4caf50;
+            --danger-color: #f44336;
+            --warning-color: #ffa726;
+            --info-color: #42a5f5;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        body {
+            font-family: 'Pyidaungsu', 'Myanmar3', 'Noto Sans Myanmar', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .theme-switch {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+        }
+
+        .theme-switch button {
+            background: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-card h3 {
+            font-size: 16px;
+            margin-bottom: 10px;
+            color: var(--secondary-color);
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .total-sales {
+            color: var(--primary-color);
+        }
+
+        .total-profit {
+            color: var(--success-color);
+        }
+
+        .total-investment {
+            color: var(--info-color);
+        }
+
+        .total-bets {
+            color: var(--warning-color);
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border: 1px solid var(--border-color);
+        }
+
+        .card-title {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .number-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 5px;
+            margin: 15px 0;
+        }
+
+        .number-cell {
+            position: relative;
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .number-cell.selected {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .number-cell:hover {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+
+        .bet-inputs {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+
+        .input-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            background-color: var(--card-bg);
+            color: var(--text-color);
+        }
+
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .primary-btn {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .secondary-btn {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+
+        .success-btn {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .danger-btn {
+            background-color: var(--danger-color);
+            color: white;
+        }
+
+        .sales-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .sales-table th, .sales-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sales-table th {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+
+        .sales-table tr:hover {
+            background-color: rgba(0,0,0,0.05);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+        }
+
+        .action-btn {
+            padding: 5px 10px;
+            font-size: 14px;
+        }
+
+        @media (max-width: 768px) {
+            .number-grid {
+                grid-template-columns: repeat(5, 1fr);
+            }
+            
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>2D လက်ျား - ငွေကြေးစီမံမှုစနစ်</h1>
+            <p>ရောင်းချမှုမှတ်တမ်း၊ အမြတ်ငွေတွက်ချက်မှုစနစ်</p>
+            <div class="theme-switch">
+                <button id="themeToggle"><i class="fas fa-moon"></i> အရောင်ပြောင်းမယ်</button>
+            </div>
+        </header>
+
+        <div class="dashboard">
+            <div class="stat-card">
+                <h3>ယနေ့ ရောင်းရငွေ</h3>
+                <div class="stat-value total-sales">0 ကျပ်</div>
+            </div>
+            <div class="stat-card">
+                <h3>ယနေ့ အမြတ်ငွေ</h3>
+                <div class="stat-value total-profit">0 ကျပ်</div>
+            </div>
+            <div class="stat-card">
+                <h3>စုစုပေါင်း အရင်းငွေ</h3>
+                <div class="stat-value total-investment">0 ကျပ်</div>
+            </div>
+            <div class="stat-card">
+                <h3>စုစုပေါင်း ထိုးငွေ</h3>
+                <div class="stat-value total-bets">0 ကျပ်</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="card-title">နံပါတ်ရွေးချယ်ရန်</h2>
+            <div class="number-grid" id="numberGrid">
+                <!-- Numbers will be generated by JavaScript -->
+            </div>
+
+            <div class="bet-inputs">
+                <div class="input-group">
+                    <label for="betAmount">ထိုးငွေ (ကျပ်)</label>
+                    <input type="number" id="betAmount" min="100" value="1000">
+                </div>
+                <div class="input-group">
+                    <label for="sellingPrice">ရောင်းကြေး (ကျပ်)</label>
+                    <input type="number" id="sellingPrice" min="100" value="900">
+                </div>
+                <div class="input-group">
+                    <label for="investment">အရင်းငွေ (ကျပ်)</label>
+                    <input type="number" id="investment" min="100" value="800">
+                </div>
+            </div>
+
+            <div class="buttons">
+                <button class="primary-btn" id="addBetBtn"><i class="fas fa-plus"></i> ထည့်မယ်</button>
+                <button class="secondary-btn" id="clearSelectionBtn"><i class="fas fa-times"></i> ဖယ်ရှားမယ်</button>
+                <button class="success-btn" id="calculateBtn"><i class="fas fa-calculator"></i> တွက်ချက်မယ်</button>
+                <button class="danger-btn" id="resetAllBtn"><i class="fas fa-trash"></i> အားလုံးဖျက်မယ်</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="card-title">ရောင်းချမှုမှတ်တမ်း</h2>
+            <div class="table-responsive">
+                <table class="sales-table">
+                    <thead>
+                        <tr>
+                            <th>နံပါတ်</th>
+                            <th>ထိုးငွေ</th>
+                            <th>ရောင်းကြေး</th>
+                            <th>အရင်းငွေ</th>
+                            <th>အမြတ်ငွေ</th>
+                            <th>လုပ်ဆောင်ချက်များ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="salesTableBody">
+                        <!-- Sales data will be added here dynamically -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const themeToggle = document.getElementById('themeToggle');
+            const numberGrid = document.getElementById('numberGrid');
+            const betAmountInput = document.getElementById('betAmount');
+            const sellingPriceInput = document.getElementById('sellingPrice');
+            const investmentInput = document.getElementById('investment');
+            const addBetBtn = document.getElementById('addBetBtn');
+            const clearSelectionBtn = document.getElementById('clearSelectionBtn');
+            const calculateBtn = document.getElementById('calculateBtn');
+            const resetAllBtn = document.getElementById('resetAllBtn');
+            const salesTableBody = document.getElementById('salesTableBody');
+            const totalSalesElement = document.querySelector('.total-sales');
+            const totalProfitElement = document.querySelector('.total-profit');
+            const totalInvestmentElement = document.querySelector('.total-investment');
+            const totalBetsElement = document.querySelector('.total-bets');
+            
+            let isDarkMode = localStorage.getItem('darkMode') === 'true';
+            let selectedNumbers = [];
+            let salesData = JSON.parse(localStorage.getItem('salesData')) || [];
+            
+            // Initialize the number grid
+            function initializeNumberGrid() {
+                numberGrid.innerHTML = '';
+                for (let i = 0; i < 100; i++) {
+                    const numberCell = document.createElement('div');
+                    numberCell.className = 'number-cell';
+                    numberCell.textContent = i.toString().padStart(2, '0');
+                    numberCell.addEventListener('click', () => toggleNumberSelection(i));
+                    numberGrid.appendChild(numberCell);
+                }
+            }
+            
+            // Toggle number selection
+            function toggleNumberSelection(number) {
+                const index = selectedNumbers.indexOf(number);
+                const numberCell = document.querySelectorAll('.number-cell')[number];
+                
+                if (index === -1) {
+                    selectedNumbers.push(number);
+                    numberCell.classList.add('selected');
+                } else {
+                    selectedNumbers.splice(index, 1);
+                    numberCell.classList.remove('selected');
+                }
+            }
+            
+            // Set initial theme
+            function setInitialTheme() {
+                if (isDarkMode) {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                    themeToggle.innerHTML = '<i class="fas fa-sun"></i> Light Mode';
+                } else {
+                    document.documentElement.removeAttribute('data-theme');
+                    themeToggle.innerHTML = '<i class="fas fa-moon"></i> Dark Mode';
+                }
+            }
+            
+            // Update dashboard
+            function updateDashboard() {
+                let totalSales = 0;
+                let totalProfit = 0;
+                let totalInvestment = 0;
+                let totalBets = 0;
+                
+                salesData.forEach(sale => {
+                    totalSales += parseInt(sale.sellingPrice);
+                    totalProfit += parseInt(sale.profit);
+                    totalInvestment += parseInt(sale.investment);
+                    totalBets += parseInt(sale.betAmount);
+                });
+                
+                totalSalesElement.textContent = totalSales.toLocaleString() + ' ကျပ်';
+                totalProfitElement.textContent = totalProfit.toLocaleString() + ' ကျပ်';
+                totalInvestmentElement.textContent = totalInvestment.toLocaleString() + ' ကျပ်';
+                totalBetsElement.textContent = totalBets.toLocaleString() + ' ကျပ်';
+            }
+            
+            // Update sales table
+            function updateSalesTable() {
+                salesTableBody.innerHTML = '';
+                
+                salesData.forEach((sale, index) => {
+                    const row = document.createElement('tr');
+                    
+                    row.innerHTML = `
+                        <td>${sale.number}</td>
+                        <td>${parseInt(sale.betAmount).toLocaleString()} ကျပ်</td>
+                        <td>${parseInt(sale.sellingPrice).toLocaleString()} ကျပ်</td>
+                        <td>${parseInt(sale.investment).toLocaleString()} ကျပ်</td>
+                        <td>${parseInt(sale.profit).toLocaleString()} ကျပ်</td>
+                        <td class="action-buttons">
+                            <button class="danger-btn action-btn" data-index="${index}"><i class="fas fa-trash"></i></button>
+                        </td>
+                    `;
+                    
+                    salesTableBody.appendChild(row);
+                });
+                
+                // Add event listeners to delete buttons
+                document.querySelectorAll('.danger-btn.action-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const index = parseInt(this.getAttribute('data-index'));
+                        deleteSale(index);
+                    });
+                });
+                
+                updateDashboard();
+            }
+            
+            // Add bet
+            function addBet() {
+                if (selectedNumbers.length === 0) {
+                    alert('ကျေးဇူးပြု၍ နံပါတ်ရွေးချယ်ပါ');
+                    return;
+                }
+                
+                const betAmount = parseInt(betAmountInput.value);
+                const sellingPrice = parseInt(sellingPriceInput.value);
+                const investment = parseInt(investmentInput.value);
+                
+                if (isNaN(betAmount) || isNaN(sellingPrice) || isNaN(investment)) {
+                    alert('ကျေးဇူးပြု၍ ငွေကြေးအချက်အလက်များ ထည့်သွင်းပါ');
+                    return;
+                }
+                
+                const profit = sellingPrice - investment;
+                
+                selectedNumbers.forEach(number => {
+                    const numberStr = number.toString().padStart(2, '0');
+                    
+                    salesData.push({
+                        number: numberStr,
+                        betAmount: betAmount,
+                        sellingPrice: sellingPrice,
+                        investment: investment,
+                        profit: profit
+                    });
+                });
+                
+                saveSalesData();
+                updateSalesTable();
+                clearSelection();
+            }
+            
+            // Delete sale
+            function deleteSale(index) {
+                salesData.splice(index, 1);
+                saveSalesData();
+                updateSalesTable();
+            }
+            
+            // Clear selection
+            function clearSelection() {
+                selectedNumbers = [];
+                document.querySelectorAll('.number-cell').forEach(cell => {
+                    cell.classList.remove('selected');
+                });
+            }
+            
+            // Calculate profits
+            function calculateProfits() {
+                updateDashboard();
+                alert('အမြတ်ငွေအား အောင်မြင်စွာ တွက်ချက်ပြီးပါပြီ။');
+            }
+            
+            // Reset all data
+            function resetAllData() {
+                if (confirm('အားလုံးဖျက်မှာ သေချာပါသလား？')) {
+                    salesData = [];
+                    saveSalesData();
+                    updateSalesTable();
+                    clearSelection();
+                }
+            }
+            
+            // Save sales data to localStorage
+            function saveSalesData() {
+                localStorage.setItem('salesData', JSON.stringify(salesData));
+            }
+            
+            // Event listeners
+            themeToggle.addEventListener('click', function() {
+                isDarkMode = !isDarkMode;
+                localStorage.setItem('darkMode', isDarkMode);
+                setInitialTheme();
+            });
+            
+            addBetBtn.addEventListener('click', addBet);
+            clearSelectionBtn.addEventListener('click', clearSelection);
+            calculateBtn.addEventListener('click', calculateProfits);
+            resetAllBtn.addEventListener('click', resetAllData);
+            
+            // Initialize the app
+            initializeNumberGrid();
+            setInitialTheme();
+            updateSalesTable();
+        });
+    </script>
+</body>
+</html>
